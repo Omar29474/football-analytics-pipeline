@@ -1,0 +1,34 @@
+"""Shared helpers for the Bronze-layer extractors."""
+import os
+from pathlib import Path
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+BRONZE = Path(os.getenv("OUT_DIR", "./data/bronze"))
+
+
+def make_session() -> requests.Session:
+    """HTTP session that retries on temporary errors (429 / 5xx)."""
+    session = requests.Session()
+    retry = Retry(total=4, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504])
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+def upload_to_azure(local_path: Path, blob_name: str) -> None:
+    """Upload a file to Azure Blob Storage if a connection string is configured."""
+    conn = os.getenv("AZURE_STORAGE_CONNECTION_STRING", "").strip()
+    if not conn:
+        return
+    from azure.storage.blob import BlobServiceClient
+
+    service = BlobServiceClient.from_connection_string(conn)
+    container = service.get_container_client(os.getenv("AZURE_CONTAINER", "bronze"))
+    if not container.exists():
+        container.create_container()
+    with open(local_path, "rb") as f:
+        container.upload_blob(name=blob_name, data=f, overwrite=True)
