@@ -9,7 +9,7 @@ import os
 import time
 from datetime import datetime, timezone
 
-from common import BRONZE, make_session, upload_to_azure
+from common import BRONZE, make_session, upload_to_cloud
 
 API = os.getenv("FOOTBALL_DATA_API_BASE", "https://api.football-data.org/v4")
 COMPETITIONS = [c.strip() for c in os.getenv("FOOTBALL_DATA_COMPETITIONS", "PL,PD").split(",") if c.strip()]
@@ -36,7 +36,7 @@ def main():
                 dest = BRONZE / blob
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(resp.content)
-                upload_to_azure(dest, blob)
+                upload_to_cloud(dest, blob)
                 print(f"{code}/{resource}: saved -> {dest}")
             time.sleep(7)  # stay under 10 requests/minute
 

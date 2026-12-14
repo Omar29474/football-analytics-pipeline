@@ -13,7 +13,7 @@ import json
 import os
 import time
 
-from common import BRONZE, make_session, upload_to_azure
+from common import BRONZE, make_session, upload_to_cloud
 
 RAW_BASE = os.getenv(
     "STATSBOMB_RAW_BASE",
@@ -33,7 +33,7 @@ def download(session, rel_path):
     resp.raise_for_status()
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(resp.content)
-    upload_to_azure(dest, f"statsbomb/{rel_path}")
+    upload_to_cloud(dest, f"statsbomb/{rel_path}")
     return dest, True
 
 

@@ -7,6 +7,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 BRONZE = Path(os.getenv("OUT_DIR", "./data/bronze"))
+_s3_client = None
 
 
 def make_session() -> requests.Session:
@@ -17,6 +18,19 @@ def make_session() -> requests.Session:
     session.mount("https://", adapter)
     session.mount("http://", adapter)
     return session
+
+
+def upload_to_s3(local_path: Path, key: str) -> None:
+    """Upload a file to AWS S3 if AWS_S3_BUCKET is configured."""
+    global _s3_client
+    bucket = os.getenv("AWS_S3_BUCKET", "").strip()
+    if not bucket:
+        return
+    import boto3
+
+    if _s3_client is None:
+        _s3_client = boto3.client("s3", region_name=os.getenv("AWS_REGION") or None)
+    _s3_client.upload_file(str(local_path), bucket, key)
 
 
 def upload_to_azure(local_path: Path, blob_name: str) -> None:
@@ -32,3 +46,9 @@ def upload_to_azure(local_path: Path, blob_name: str) -> None:
         container.create_container()
     with open(local_path, "rb") as f:
         container.upload_blob(name=blob_name, data=f, overwrite=True)
+
+
+def upload_to_cloud(local_path: Path, key: str) -> None:
+    """Upload to every configured cloud (AWS S3 and/or Azure Blob). No-op if none."""
+    upload_to_s3(local_path, key)
+    upload_to_azure(local_path, key)
