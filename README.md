@@ -5,7 +5,7 @@ StatsBomb open data + football-data.org API -> Azure Blob (Bronze) -> PySpark (S
 -> PostgreSQL -> Streamlit web app. Orchestrated with Airflow, containerized with Docker.
 
 ## Status
-- [x] Day 1: Docker + Postgres, Bronze extraction (StatsBomb history + football-data.org daily), Azure upload
+- [x] Day 1: Docker + Postgres, Bronze extraction (StatsBomb history + football-data.org daily), AWS upload
 - [ ] Day 2: PySpark Silver/Gold (matches, shots/xG, team and player stats)
 - [ ] Day 3: Airflow DAG, data quality checks, load to Postgres
 - [ ] Day 4: Streamlit app (public link), architecture diagram, final README
