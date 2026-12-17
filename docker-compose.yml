@@ -24,5 +24,14 @@ services:
     volumes:
       - ./data:/data
 
+  spark:
+    build: ./spark
+    environment:
+      BRONZE_DIR: /data/bronze
+      SILVER_DIR: /data/silver
+      GOLD_DIR: /data/gold
+    volumes:
+      - ./data:/data
+
 volumes:
   pgdata:
