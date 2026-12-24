@@ -16,6 +16,9 @@ def get_spark(app_name: str) -> SparkSession:
         .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "2g"))
         .config("spark.sql.shuffle.partitions", "8")
         .config("spark.sql.session.timeZone", "UTC")
+        # Output is shared between containers running as different users (root vs Airflow):
+        # write files/folders with open permissions so any container can overwrite them.
+        .config("spark.hadoop.fs.permissions.umask-mode", "000")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")

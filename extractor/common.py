@@ -9,6 +9,10 @@ from urllib3.util.retry import Retry
 BRONZE = Path(os.getenv("OUT_DIR", "./data/bronze"))
 _s3_client = None
 
+# Files are shared between containers that run as different users (root vs Airflow).
+# Make new files/folders readable and writable for everyone so no container gets "permission denied".
+os.umask(0)
+
 
 def make_session() -> requests.Session:
     """HTTP session that retries on temporary errors (429 / 5xx)."""
