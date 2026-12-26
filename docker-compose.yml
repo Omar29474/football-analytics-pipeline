@@ -61,8 +61,20 @@ services:
     environment:
       WAREHOUSE_HOST: postgres
       GOLD_DIR: /data/gold
+      SNAPSHOT_DIR: /snapshot
     volumes:
       - ./data:/data
+      - ./app/snapshot:/snapshot
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build: ./app
+    ports:
+      - "8501:8501"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     depends_on:
       postgres:
         condition: service_healthy
