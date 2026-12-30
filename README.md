@@ -82,3 +82,9 @@ app/         Streamlit dashboard
 ## Data sources and attribution
 - Event data: [StatsBomb Open Data](https://github.com/hudl/open-data). Credit StatsBomb when publishing.
 - Current season data: football-data.org (free tier, personal/educational use).
+
+## Screenshots
+
+![Overview](docs/overview.png)
+
+![Shot map](docs/shot_map.png)
