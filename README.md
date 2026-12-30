@@ -3,7 +3,7 @@
 An end-to-end data engineering project built on FIFA World Cup 2022 event data
 (StatsBomb Open Data, 64 matches, ~235k events) plus a live-season API source.
 
-**Live demo:** _add your Streamlit link here_
+**Live demo:** [omar-football-analytics.streamlit.app](https://omar-football-analytics.streamlit.app/)
 
 ## Architecture
 ```mermaid
